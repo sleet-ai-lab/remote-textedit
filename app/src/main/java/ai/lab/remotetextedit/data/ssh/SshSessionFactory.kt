@@ -109,13 +109,8 @@ class SshSessionFactory(
 
         override fun promptPassphrase(message: String?): Boolean = false
 
-        override fun promptYesNo(message: String?): Boolean {
-            val text = message ?: return false
-            // the library asks two different questions here: one for a server
-            // that has never been seen, and one for a server whose key has
-            // changed. only the first one may be answered yes.
-            return text.contains("can't be established")
-        }
+        override fun promptYesNo(message: String?): Boolean =
+            HostKeyAnswers.acceptUnknownHost(message)
 
         override fun showMessage(message: String?) = Unit
     }

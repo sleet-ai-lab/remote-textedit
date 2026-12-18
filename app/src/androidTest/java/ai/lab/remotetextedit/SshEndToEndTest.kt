@@ -85,18 +85,11 @@ class SshEndToEndTest {
         // the ssh library keeps its ed25519 code in the part of the jar
         // that only java 15 and up read, and android does not read that
         // part. so the app has to bring its own.
-        val generated = SshKeyFactory.generate(KeyAlgorithm.ED25519, "android check")
-        assertTrue("the public key should be made", generated.publicKey.startsWith("ssh-ed25519 "))
-
-        val record = SshKeyRecord(
-            name = "android check",
-            algorithm = KeyAlgorithm.ED25519,
-            publicKey = generated.publicKey,
-            privateKeyCipher = secretBox.encrypt(generated.privateKeyPem.toByteArray()),
-            fingerprint = generated.fingerprint,
+        val record = keyFor("android ed25519", KeyAlgorithm.ED25519)
+        assertTrue(
+            "the public key should be made",
+            record.publicKey.startsWith("ssh-ed25519 "),
         )
-        keyRepository.upsert(record)
-        publishPublicKey(record, generated.publicKey)
 
         val profile = ServerProfile(
             host = host!!,
@@ -119,18 +112,11 @@ class SshEndToEndTest {
 
     @Test
     fun an_ecdsa_key_works_on_this_phone() {
-        val generated = SshKeyFactory.generate(KeyAlgorithm.ECDSA_P256, "ecdsa check")
-        assertTrue("the public key should be made", generated.publicKey.startsWith("ecdsa-sha2-nistp256 "))
-
-        val record = SshKeyRecord(
-            name = "ecdsa check",
-            algorithm = KeyAlgorithm.ECDSA_P256,
-            publicKey = generated.publicKey,
-            privateKeyCipher = secretBox.encrypt(generated.privateKeyPem.toByteArray()),
-            fingerprint = generated.fingerprint,
+        val record = keyFor("android ecdsa", KeyAlgorithm.ECDSA_P256)
+        assertTrue(
+            "the public key should be made",
+            record.publicKey.startsWith("ecdsa-sha2-nistp256 "),
         )
-        keyRepository.upsert(record)
-        publishPublicKey(record, generated.publicKey)
 
         val profile = ServerProfile(
             host = host!!,
@@ -152,6 +138,33 @@ class SshEndToEndTest {
     }
 
     /**
+     * The key for a name, made once and then kept.
+     *
+     * The server has to know the public half before the login can work, and
+     * the server is on the other side of the emulator. So the key is made
+     * the first time and written to the log, the machine puts the public
+     * half into the server's authorized_keys, and the test is run again. The
+     * key has to be the same one the second time round, which is why it is
+     * kept rather than made afresh.
+     */
+    private fun keyFor(name: String, algorithm: KeyAlgorithm): SshKeyRecord {
+        val kept = keyRepository.keys.value.firstOrNull { it.name == name }
+        if (kept != null) return kept
+
+        val generated = SshKeyFactory.generate(algorithm, name)
+        val record = SshKeyRecord(
+            name = name,
+            algorithm = algorithm,
+            publicKey = generated.publicKey,
+            privateKeyCipher = secretBox.encrypt(generated.privateKeyPem.toByteArray()),
+            fingerprint = generated.fingerprint,
+        )
+        keyRepository.upsert(record)
+        publishPublicKey(record, generated.publicKey)
+        return record
+    }
+
+    /**
      * Puts the public key where the machine running the test can get at it.
      *
      * The server has to know the key before the login can work, and the
@@ -164,8 +177,7 @@ class SshEndToEndTest {
     }
 
     @Test
-    fun a_password_is_kept_in_the_lockbox_and_comes_back() {
-        val profile = ServerProfile(
+    fun a_password_is_kept_in_the_lockbox_and_comes_back() {        val profile = ServerProfile(
             host = host!!,
             port = port,
             username = user!!,
