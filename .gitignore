@@ -1,0 +1,25 @@
+# gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+local.properties
+
+# android
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ide
+.idea/
+*.iml
+.DS_Store
+
+# keys — never commit a private key
+*.pem
+*.key
+id_*
+keystore.properties

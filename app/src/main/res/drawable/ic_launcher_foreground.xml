@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- the page -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,24h20l16,16v44a4,4 0 0 1 -4,4H38a4,4 0 0 1 -4,-4V28a4,4 0 0 1 4,-4z" />
+    <!-- the folded corner -->
+    <path
+        android:fillColor="#9FD8DA"
+        android:pathData="M58,24l16,16h-16z" />
+    <!-- the lines of text -->
+    <path
+        android:fillColor="#00696E"
+        android:pathData="M42,52h24v4h-24z" />
+    <path
+        android:fillColor="#00696E"
+        android:pathData="M42,62h24v4h-24z" />
+    <path
+        android:fillColor="#00696E"
+        android:pathData="M42,72h12v4h-12z" />
+    <!-- the caret -->
+    <path
+        android:fillColor="#4CD9E0"
+        android:pathData="M60,72h4v12h-4z" />
+</vector>
