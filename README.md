@@ -21,6 +21,9 @@ of it from a phone.
 - **Plain text editing.** A monospace text field with word wrap on or off, a
   find bar that counts the matches, and a save that puts the file back on
   the server the way it was.
+- **Read without writing.** The eye button in the editor turns the file into
+  a read-only view: the same plain text, no cursor, no keyboard, and the
+  save button goes quiet. Press it again to go back to editing.
 - **Stars.** Mark the files and folders that matter. The list is kept on the
   phone and grouped by server, so it is there even when the server is not.
 

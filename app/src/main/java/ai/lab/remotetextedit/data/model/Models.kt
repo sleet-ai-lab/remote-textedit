@@ -38,7 +38,6 @@ data class ServerProfile(
     val authType: AuthType = AuthType.PUBLIC_KEY,
     val keyId: String? = null,
     val passwordCipher: String? = null,
-    val hostKeyFingerprint: String? = null,
     val lastDirectory: String = "~",
     val createdAt: Long = System.currentTimeMillis(),
 ) {

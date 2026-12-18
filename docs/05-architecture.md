@@ -114,7 +114,14 @@ made on `Dispatchers.IO`. The view models hold their state in
 | Keys, the key detail, the make-a-key sheet, the key chooser | `KeysViewModel` | the list of keys, whether one is being made, the error |
 | Stars | `StarsViewModel` | the stars and the servers, for the grouping |
 | Browser | `BrowserViewModel` | the folder being shown, its entries, the parent, the error |
-| Editor | `EditorViewModel` | the text, the text as it was, the encoding, the wrap, the font size, the find bar |
+| Editor | `EditorViewModel` | the text, the text as it was, the encoding, the wrap, the font size, the find bar, and whether the file is being read or written |
+
+The editor has two modes and they show the same plain text. In the editing
+mode the text field takes the keyboard and has a cursor in it. In the preview
+mode the text field is read only, the cursor is hidden and the save button
+goes quiet, so a file can be looked at without the risk of a stray key
+changing it. The mode is a flag on the state, and the eye button in the app
+bar turns it on and off.
 
 `ui/AppViewModel.kt` has the helper that makes them. It gives a view model
 the `AppContainer` and the `SavedStateHandle` of the place the screen sits
@@ -220,6 +227,6 @@ has changed is refused. A server that was genuinely rebuilt has to be let
 in by hand: the old line is removed from `known_hosts` first. See
 [04-server-setup.md](04-server-setup.md) for how to look at that file.
 
-The fingerprint column in `ServerProfile` is kept for the future. What
-remembers the host key today is the `known_hosts` file, in the same format
-OpenSSH uses.
+What remembers the host key today is the `known_hosts` file, in the same
+format OpenSSH uses. There is no separate fingerprint column on the server
+record, because the file already holds the answer.

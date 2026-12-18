@@ -47,14 +47,6 @@ class StarRepository(private val store: JsonFileStore) {
         persist(state.value.filterNot { it.id == id })
     }
 
-    /** Adds every star that is not there yet. */
-    fun merge(entries: List<StarEntry>) {
-        val known = state.value.map { it.profileId to it.path }.toSet()
-        val fresh = entries.filter { (it.profileId to it.path) !in known }
-        if (fresh.isEmpty()) return
-        persist(state.value + fresh)
-    }
-
     fun forProfile(profileId: String): List<StarEntry> =
         state.value.filter { it.profileId == profileId }.sortedBy { it.name.lowercase() }
 

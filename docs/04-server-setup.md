@@ -166,6 +166,7 @@ adb shell pm clear ai.lab.remotetextedit
 - list a folder, with folders first and the size and date on each row
 - go up one folder, and look at the same folder again
 - open a file and edit it as plain text
+- read a file without changing it, which is the preview mode in the editor
 - make a new empty file, which then opens for editing
 - mark a file or a folder as a star, on the phone
 

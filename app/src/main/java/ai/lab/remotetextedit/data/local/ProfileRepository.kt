@@ -59,13 +59,6 @@ class ProfileRepository(
         upsert(current.copy(lastDirectory = path))
     }
 
-    /** Remembers the fingerprint of the server's host key. */
-    fun rememberHostKey(profileId: String, fingerprint: String) {
-        val current = find(profileId) ?: return
-        if (current.hostKeyFingerprint == fingerprint) return
-        upsert(current.copy(hostKeyFingerprint = fingerprint))
-    }
-
     private fun persist(next: List<ServerProfile>) {
         state.value = next
         store.write(next, serializer)

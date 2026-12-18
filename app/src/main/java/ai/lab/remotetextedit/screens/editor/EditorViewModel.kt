@@ -31,6 +31,8 @@ data class EditorState(
     val savedAtMillis: Long = 0L,
     val wordWrap: Boolean = true,
     val fontSize: Int = 14,
+    /** True when the file is only being read and not written to. */
+    val preview: Boolean = false,
 ) {
     /** True when the text on the screen is not the text in the file. */
     val isDirty: Boolean get() = value.text != original
@@ -151,6 +153,15 @@ class EditorViewModel(
     /** Turns the wrapping of long lines on or off. */
     fun setWordWrap(on: Boolean) {
         state = state.copy(wordWrap = on)
+    }
+
+    /**
+     * Switches between writing the file and only reading it.
+     *
+     * The preview shows the same plain text, with no cursor and no keyboard.
+     */
+    fun setPreview(on: Boolean) {
+        state = state.copy(preview = on)
     }
 
     /** Makes the text bigger or smaller. */

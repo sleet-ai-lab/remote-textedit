@@ -16,8 +16,8 @@ import java.io.File
  * The test needs a server to talk to, and it is told about one with three
  * system properties:
  *
- *     ./gradlew test -Drte.ssh.host=127.0.0.1 -Drte.ssh.user=someone \
- *         -Drte.ssh.password=secret
+ *     ./gradlew test -Prte.ssh.host=127.0.0.1 -Prte.ssh.port=2222 \
+ *         -Prte.ssh.user=someone -Prte.ssh.password=secret
  *
  * without them the test is skipped rather than failed, because most
  * machines have no server to hand.

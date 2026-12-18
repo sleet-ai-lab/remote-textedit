@@ -22,11 +22,13 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -48,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -88,11 +91,30 @@ fun EditorScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text(
-                            text = path.substringAfterLast('/'),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = path.substringAfterLast('/'),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (state.preview) {
+                                Spacer(Modifier.width(8.dp))
+                                Surface(
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    shape = MaterialTheme.shapes.small,
+                                ) {
+                                    Text(
+                                        text = "reading",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.padding(
+                                            horizontal = 6.dp,
+                                            vertical = 2.dp,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
                         Text(
                             text = path,
                             style = MaterialTheme.typography.bodySmall.copy(
@@ -111,8 +133,24 @@ fun EditorScreen(
                 },
                 actions = {
                     IconButton(
+                        onClick = { viewModel.setPreview(!state.preview) },
+                    ) {
+                        Icon(
+                            imageVector = if (state.preview) {
+                                Icons.Filled.Edit
+                            } else {
+                                Icons.Outlined.Visibility
+                            },
+                            contentDescription = if (state.preview) {
+                                "Go back to editing"
+                            } else {
+                                "Read the file without editing it"
+                            },
+                        )
+                    }
+                    IconButton(
                         onClick = { viewModel.save() },
-                        enabled = state.isDirty && !state.saving,
+                        enabled = state.isDirty && !state.saving && !state.preview,
                     ) {
                         Icon(Icons.Filled.Save, contentDescription = "Save")
                     }
@@ -189,38 +227,64 @@ fun EditorScreen(
             }
 
             Box(Modifier.fillMaxSize()) {
-                BasicTextField(
-                    value = state.value,
-                    onValueChange = viewModel::onValueChange,
-                    textStyle = EditorTypography.copy(
-                        fontSize = state.fontSize.sp,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    maxLines = Int.MAX_VALUE,
-                    modifier = if (state.wordWrap) {
-                        Modifier.fillMaxSize()
-                    } else {
-                        // the width of the longest line, so the line does not
-                        // break, and a scroll bar to get along it.
-                        Modifier
-                            .horizontalScroll(rememberScrollState())
-                            .width(IntrinsicSize.Max)
-                    },
-                    decorationBox = { inner ->
-                        Box(
-                            modifier = if (state.wordWrap) {
+                if (state.preview) {
+                    // the same plain text, but there is nothing to type into
+                    // and no cursor sitting in it.
+                    BasicTextField(
+                        value = state.value,
+                        onValueChange = {},
+                        readOnly = true,
+                        textStyle = EditorTypography.copy(
+                            fontSize = state.fontSize.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        cursorBrush = SolidColor(Color.Transparent),
+                        maxLines = Int.MAX_VALUE,
+                        modifier = Modifier.fillMaxSize(),
+                        decorationBox = { inner ->
+                            Box(
                                 Modifier
                                     .fillMaxSize()
-                                    .background(MaterialTheme.colorScheme.surface)
-                            } else {
-                                Modifier.background(MaterialTheme.colorScheme.surface)
-                            },
-                        ) {
-                            Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) { inner() }
-                        }
-                    },
-                )
+                                    .background(MaterialTheme.colorScheme.surface),
+                            ) {
+                                Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) { inner() }
+                            }
+                        },
+                    )
+                } else {
+                    BasicTextField(
+                        value = state.value,
+                        onValueChange = viewModel::onValueChange,
+                        textStyle = EditorTypography.copy(
+                            fontSize = state.fontSize.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        maxLines = Int.MAX_VALUE,
+                        modifier = if (state.wordWrap) {
+                            Modifier.fillMaxSize()
+                        } else {
+                            // the width of the longest line, so the line does not
+                            // break, and a scroll bar to get along it.
+                            Modifier
+                                .horizontalScroll(rememberScrollState())
+                                .width(IntrinsicSize.Max)
+                        },
+                        decorationBox = { inner ->
+                            Box(
+                                modifier = if (state.wordWrap) {
+                                    Modifier
+                                        .fillMaxSize()
+                                        .background(MaterialTheme.colorScheme.surface)
+                                } else {
+                                    Modifier.background(MaterialTheme.colorScheme.surface)
+                                },
+                            ) {
+                                Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) { inner() }
+                            }
+                        },
+                    )
+                }
             }
         }
     }
