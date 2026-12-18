@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 // older phones these are used instead, so they are a full set of
 // material 3 roles and not just the primary ones.
 
-private val LightScheme = lightColorScheme(
+val LightScheme = lightColorScheme(
     primary = Color(0xFF00696E),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFF6FF6FC),
@@ -48,7 +48,7 @@ private val LightScheme = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE2E5E5),
 )
 
-private val DarkScheme = darkColorScheme(
+val DarkScheme = darkColorScheme(
     primary = Color(0xFF4CD9E0),
     onPrimary = Color(0xFF003739),
     primaryContainer = Color(0xFF004F53),

@@ -37,7 +37,7 @@ object SshKeyFactory {
         comment: String,
         passphrase: CharArray? = null,
     ): Generated {
-        val jsch = JSch.getInstance()
+        val jsch = JSch()
         val pair: KeyPair = when (algorithm) {
             KeyAlgorithm.ED25519 -> KeyPair.genKeyPair(jsch, KeyPair.ED25519)
             KeyAlgorithm.ECDSA_P256 -> KeyPair.genKeyPair(jsch, KeyPair.ECDSA, 256)

@@ -1,5 +1,6 @@
 package ai.lab.remotetextedit.data.local
 
+import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -19,7 +20,7 @@ class JsonFileStore(private val file: File) {
         prettyPrint = true
     }
 
-    fun <T> read(serializer: SerializationStrategy<T>, fallback: T): T {
+    fun <T> read(serializer: DeserializationStrategy<T>, fallback: T): T {
         if (!file.exists()) return fallback
         return runCatching {
             json.decodeFromString(serializer, file.readText())

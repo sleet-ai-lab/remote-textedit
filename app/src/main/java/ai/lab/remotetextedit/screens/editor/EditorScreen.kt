@@ -3,9 +3,12 @@ package ai.lab.remotetextedit.screens.editor
 import ai.lab.remotetextedit.ui.components.ErrorNote
 import ai.lab.remotetextedit.ui.theme.EditorTypography
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
@@ -35,7 +40,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -170,7 +175,7 @@ fun EditorScreen(
             if (showFind) {
                 FindBar(
                     query = viewModel.findQuery,
-                    onQueryChange = { viewModel.setFindQuery(it) },
+                    onQueryChange = { viewModel.changeFindQuery(it) },
                     count = viewModel.matchCount,
                     index = viewModel.matchIndex,
                     onNext = { viewModel.findNext() },
@@ -184,13 +189,37 @@ fun EditorScreen(
             }
 
             Box(Modifier.fillMaxSize()) {
-                TextField(
+                BasicTextField(
                     value = state.value,
                     onValueChange = viewModel::onValueChange,
-                    textStyle = EditorTypography.copy(fontSize = state.fontSize.sp),
-                    softWrap = state.wordWrap,
+                    textStyle = EditorTypography.copy(
+                        fontSize = state.fontSize.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     maxLines = Int.MAX_VALUE,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = if (state.wordWrap) {
+                        Modifier.fillMaxSize()
+                    } else {
+                        // the width of the longest line, so the line does not
+                        // break, and a scroll bar to get along it.
+                        Modifier
+                            .horizontalScroll(rememberScrollState())
+                            .width(IntrinsicSize.Max)
+                    },
+                    decorationBox = { inner ->
+                        Box(
+                            modifier = if (state.wordWrap) {
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.surface)
+                            } else {
+                                Modifier.background(MaterialTheme.colorScheme.surface)
+                            },
+                        ) {
+                            Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) { inner() }
+                        }
+                    },
                 )
             }
         }

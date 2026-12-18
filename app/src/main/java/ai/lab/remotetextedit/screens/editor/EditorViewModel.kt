@@ -130,7 +130,7 @@ class EditorViewModel(
                     true
                 } catch (failure: Exception) {
                     holder.reset()
-                    state.error = failure.message ?: "the file could not be written"
+                    state = state.copy(error = failure.message ?: "the file could not be written")
                     false
                 }
             }
@@ -159,7 +159,7 @@ class EditorViewModel(
     }
 
     /** Sets the word the find bar looks for. */
-    fun setFindQuery(query: String) {
+    fun changeFindQuery(query: String) {
         findQuery = query
         matchIndex = if (query.isEmpty()) -1 else 0
         jumpToMatch(0)

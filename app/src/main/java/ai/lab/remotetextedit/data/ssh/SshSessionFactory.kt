@@ -5,7 +5,6 @@ import ai.lab.remotetextedit.data.local.ProfileRepository
 import ai.lab.remotetextedit.data.model.AuthType
 import ai.lab.remotetextedit.data.model.ServerProfile
 import com.jcraft.jsch.JSch
-import com.jcraft.jsch.KnownHosts
 import com.jcraft.jsch.Session
 import com.jcraft.jsch.UserInfo
 import java.io.File
@@ -39,7 +38,7 @@ class SshSessionFactory(
         require(profile.host.isNotBlank()) { "the server needs a host" }
         require(profile.username.isNotBlank()) { "the server needs a user name" }
 
-        val jsch = JSch.getInstance()
+        val jsch = JSch()
         knownHostsFile.parentFile?.mkdirs()
         if (!knownHostsFile.exists()) knownHostsFile.writeText("")
         jsch.setKnownHosts(knownHostsFile.absolutePath)
@@ -62,19 +61,21 @@ class SshSessionFactory(
 
         val session = jsch.getSession(profile.username, profile.host, profile.port)
         session.timeout = timeoutMillis
-        session.configProperties = Properties().apply {
-            setProperty("StrictHostKeyChecking", "ask")
-            setProperty(
-                "PreferredAuthentications",
-                if (profile.authType == AuthType.PUBLIC_KEY) {
-                    "publickey"
-                } else {
-                    "password,keyboard-interactive"
-                },
-            )
-            setProperty("ServerAliveInterval", "15000")
-            setProperty("ServerAliveCountMax", "3")
-        }
+        session.setConfig(
+            Properties().apply {
+                setProperty("StrictHostKeyChecking", "ask")
+                setProperty(
+                    "PreferredAuthentications",
+                    if (profile.authType == AuthType.PUBLIC_KEY) {
+                        "publickey"
+                    } else {
+                        "password,keyboard-interactive"
+                    },
+                )
+                setProperty("ServerAliveInterval", "15000")
+                setProperty("ServerAliveCountMax", "3")
+            },
+        )
 
         val password = if (profile.authType == AuthType.PASSWORD) {
             password ?: profileRepository.passwordOf(profile.id)
@@ -116,9 +117,5 @@ class SshSessionFactory(
     companion object {
         /** The file the host keys are remembered in. */
         fun knownHostsFile(directory: File): File = File(directory, "known_hosts")
-
-        /** Keeps the known hosts class referenced so the shrinker keeps it. */
-        @Suppress("unused")
-        private val knownHostsClass = KnownHosts::class.java
     }
 }

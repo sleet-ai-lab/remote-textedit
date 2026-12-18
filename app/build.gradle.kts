@@ -80,6 +80,20 @@ kotlin {
     }
 }
 
+// --- THE SSH TESTS ---
+// the tests that talk to a real server are told about one with project
+// properties, so the test jvm can be given a host it may talk to:
+//
+//     ./gradlew testDebugUnitTest -Prte.ssh.host=127.0.0.1 \
+//         -Prte.ssh.port=2222 -Prte.ssh.user=someone -Prte.ssh.password=secret
+//
+// without them those tests are skipped rather than failed.
+tasks.withType<Test>().configureEach {
+    listOf("rte.ssh.host", "rte.ssh.port", "rte.ssh.user", "rte.ssh.password").forEach { name ->
+        (project.findProperty(name) as String?)?.let { systemProperty(name, it) }
+    }
+}
+
 dependencies {
     // --- THE COMPOSE BOM --- one version for every compose library:
     // ui, foundation, material3 and the icons. the bom is the only

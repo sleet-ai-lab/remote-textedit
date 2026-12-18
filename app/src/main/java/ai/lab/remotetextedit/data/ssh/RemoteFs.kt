@@ -188,9 +188,9 @@ class RemoteFs(private val session: Session) : Closeable {
         /** A short message for a failure that came out of the ssh library. */
         fun describe(failure: Throwable): String = when (failure) {
             is SftpException -> when (failure.id) {
-                SftpException.SSH_FX_NO_SUCH_FILE -> "there is nothing at that path"
-                SftpException.SSH_FX_PERMISSION_DENIED -> "the server said no"
-                SftpException.SSH_FX_OP_UNSUPPORTED -> "the server does not do that"
+                ChannelSftp.SSH_FX_NO_SUCH_FILE -> "there is nothing at that path"
+                ChannelSftp.SSH_FX_PERMISSION_DENIED -> "the server said no"
+                ChannelSftp.SSH_FX_OP_UNSUPPORTED -> "the server does not do that"
                 else -> failure.message ?: "the server said no"
             }
 
