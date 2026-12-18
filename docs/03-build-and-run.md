@@ -102,7 +102,7 @@ and run on the computer, with no phone and no server:
 |---|---|
 | `TextCodecTest` | the bytes of a file come back the way they went in, including a byte order mark and a file that is not UTF-8 |
 | `SshKeyFactoryTest` | the public key has the shape openssh expects, and openssh itself can read the private key |
-| `SshTransportTest` | the app can list a folder and write a file on a real server |
+| `SshTransportTest` | the app can list a folder and write a file on a real server, and a file whose name holds a `*` can still be opened |
 
 `SshTransportTest` needs a server to talk to, and it is skipped unless it is
 told about one. The build file passes four project properties into the test
@@ -128,13 +128,14 @@ file. It needs a phone and a server, and it is skipped without one.
 
 ```bash
 ./gradlew connectedAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments rte.ssh.host=10.0.2.2 \
-  -Pandroid.testInstrumentationRunnerArguments rte.ssh.port=2222 \
-  -Pandroid.testInstrumentationRunnerArguments rte.ssh.user=someone \
-  -Pandroid.testInstrumentationRunnerArguments rte.ssh.password=secret
+  -Pandroid.testInstrumentationRunnerArguments.rte.ssh.host=10.0.2.2 \
+  -Pandroid.testInstrumentationRunnerArguments.rte.ssh.port=2222 \
+  -Pandroid.testInstrumentationRunnerArguments.rte.ssh.user=someone \
+  -Pandroid.testInstrumentationRunnerArguments.rte.ssh.password=secret
 ```
 
-`10.0.2.2` is the host machine as seen from the Android emulator.
+`10.0.2.2` is the host machine as seen from the Android emulator. The
+arguments go in with a dot after `RunnerArguments`, one for each name.
 
 ## Other commands
 

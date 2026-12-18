@@ -55,12 +55,19 @@ class ConnectionEditViewModel(
 
     private val profileId: String? = savedState.get<String>("profileId")
 
-    val isNew: Boolean = profileId == null
+    private val existing: ServerProfile? = profileId?.let { container.profileRepository.find(it) }
+
+    /**
+     * True when this is a server that has not been saved yet.
+     *
+     * A server that has been removed is a new server as far as this screen
+     * is concerned, so the form is shown and not the settings of a server
+     * that is not there.
+     */
+    val isNew: Boolean = existing == null
 
     /** The keys that can be picked for this server. */
     val keys = container.keyRepository.keys
-
-    private val existing: ServerProfile? = profileId?.let { container.profileRepository.find(it) }
 
     var form by mutableStateOf(
         existing?.toForm()
