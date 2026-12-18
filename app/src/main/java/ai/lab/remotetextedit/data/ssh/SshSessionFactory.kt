@@ -82,6 +82,12 @@ class SshSessionFactory(
         } else {
             null
         }
+        if (password != null) {
+            // the library asks the session for the password before it asks
+            // the user info, and the session only has one if it is given it
+            // here.
+            session.setPassword(password)
+        }
         session.userInfo = TrustOnFirstUseUserInfo(password)
         session.connect(timeoutMillis)
         return session
@@ -99,7 +105,7 @@ class SshSessionFactory(
 
         override fun getPassword(): String? = password
 
-        override fun promptPassword(message: String?): Boolean = false
+        override fun promptPassword(message: String?): Boolean = password != null
 
         override fun promptPassphrase(message: String?): Boolean = false
 

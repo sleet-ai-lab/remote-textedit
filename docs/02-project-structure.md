@@ -108,6 +108,12 @@ Activities beyond the one, no Fragments and no XML layouts.
   unlocked. A private key is written by jsch in the OpenSSH v1 format and
   then encrypted again with the keystore key, so the file on disk is
   useless to anybody who copies it off the phone.
+- **BouncyCastle for the ed25519 keys.** Android has no ed25519 of its own.
+  The ssh library does that work through BouncyCastle, and the jar does not
+  carry it, so `org.bouncycastle:bcprov-jdk18on` is on the classpath. Without
+  it an ed25519 key can neither be made nor used to log in, and the x25519
+  key exchange has nothing to fall back on. The tests on a phone cover both
+  kinds of key for this reason.
 - **`minSdk 26`.** The floor is `java.nio.file`: the ssh library reads key
   files through it, and API 26 is the first release that ships the package.
   API 26 is Android 8.0, which covers the overwhelming majority of phones
@@ -132,6 +138,7 @@ The versions live in two places on purpose: the plugin versions in the root
 | kotlinx.serialization | 1.11.0 |
 | kotlinx.coroutines | 1.11.0 |
 | JSch (the mwiede fork) | 2.28.9 |
+| BouncyCastle (for ed25519) | 1.86 |
 | `minSdk` / `targetSdk` / `compileSdk` | 26 / 37 / 37.2 |
 | Java and Kotlin bytecode | 17 |
 

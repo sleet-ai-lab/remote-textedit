@@ -15,6 +15,7 @@ import ai.lab.remotetextedit.data.ssh.SshSessionFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -95,6 +96,7 @@ class SshEndToEndTest {
             fingerprint = generated.fingerprint,
         )
         keyRepository.upsert(record)
+        publishPublicKey(record, generated.publicKey)
 
         val profile = ServerProfile(
             host = host!!,
@@ -128,6 +130,7 @@ class SshEndToEndTest {
             fingerprint = generated.fingerprint,
         )
         keyRepository.upsert(record)
+        publishPublicKey(record, generated.publicKey)
 
         val profile = ServerProfile(
             host = host!!,
@@ -146,6 +149,18 @@ class SshEndToEndTest {
             fs.close()
             session.disconnect()
         }
+    }
+
+    /**
+     * Puts the public key where the machine running the test can get at it.
+     *
+     * The server has to know the key before the login can work, and the
+     * server is on the other side of the emulator. The key is written to the
+     * log, the machine reads it from there and puts it into the server's
+     * authorized_keys, and the test is run a second time.
+     */
+    private fun publishPublicKey(record: SshKeyRecord, publicKey: String) {
+        android.util.Log.i("RteTest", "pubkey ${record.algorithm} $publicKey")
     }
 
     @Test
@@ -192,8 +207,8 @@ class SshEndToEndTest {
             )
             assertTrue(starRepository.toggle(star))
             assertTrue(starRepository.isStarred(profile.id, target))
-            assertTrue(starRepository.toggle(star))
-            assertTrue(!starRepository.isStarred(profile.id, target))
+            assertFalse(starRepository.toggle(star))
+            assertFalse(starRepository.isStarred(profile.id, target))
 
             fs.delete(target)
         } finally {
