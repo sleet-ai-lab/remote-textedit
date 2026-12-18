@@ -32,3 +32,24 @@
 -keepclasseswithmembers class ai.lab.remotetextedit.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# --- THE CRYPTOGRAPHY --- bouncycastle is here for ed25519. the parts of
+# it that android has no answer for are only reached on a desktop jvm.
+-keep class org.bouncycastle.crypto.params.** { *; }
+-keep class org.bouncycastle.crypto.signers.** { *; }
+-keep class org.bouncycastle.util.** { *; }
+-dontwarn org.bouncycastle.**
+-dontwarn org.bouncycastle.asn1.**
+-dontwarn org.bouncycastle.openssl.**
+-dontwarn org.bouncycastle.pkcs.**
+-dontwarn org.bouncycastle.x509.**
+-dontwarn org.bouncycastle.operator.**
+-dontwarn org.bouncycastle.cert.**
+-dontwarn org.bouncycastle.tsp.**
+-dontwarn org.bouncycastle.cms.**
+-dontwarn org.bouncycastle.ssl.**
+-dontwarn org.bouncycastle.http.**
+-dontwarn org.bouncycastle.iana.**
+-dontwarn org.bouncycastle.oer.**
+-dontwarn org.bouncycastle.math.**
+-dontwarn org.bouncycastle.util.**

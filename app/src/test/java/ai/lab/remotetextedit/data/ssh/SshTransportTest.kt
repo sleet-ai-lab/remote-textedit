@@ -96,6 +96,22 @@ class SshTransportTest {
         fs!!.delete(target)
     }
 
+    @Test
+    fun `a file whose name holds a wildcard can still be written and read`() {
+        open()
+
+        val home = fs!!.homeDirectory()
+        val target = File(home, "remote-textedit-*wildcard?.txt").absolutePath
+        val text = "a name with a star and a question mark\n"
+
+        fs!!.writeBytes(target, text.toByteArray())
+
+        assertEquals(text, String(fs!!.readBytes(target), Charsets.UTF_8))
+        assertTrue(fs!!.exists(target))
+
+        fs!!.delete(target)
+    }
+
     private fun open() {
         val jsch = JSch()
         val fresh = jsch.getSession(user, host, port)

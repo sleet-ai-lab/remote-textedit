@@ -127,6 +127,12 @@ dependencies {
     // current openssh server offers.
     implementation("com.github.mwiede:jsch:2.28.9")
 
+    // --- THE CRYPTOGRAPHY BEHIND ED25519 --- the ssh library does its
+    // ed25519 work through bouncycastle, because android has no ed25519
+    // of its own. without this on the classpath an ed25519 key cannot be
+    // made and an ed25519 key cannot be used to log in.
+    implementation("org.bouncycastle:bcprov-jdk18on:1.86")
+
     // --- THE JSON --- the connections, the keys and the stars are kept
     // as json files in the app's own storage.
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
@@ -144,6 +150,12 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.test.ext:junit:1.3.0")
     testImplementation("androidx.compose.ui:ui-test-junit4")
+
+    // --- THE TESTS ON A PHONE --- the ssh tests that need the phone's own
+    // keystore and a real server to talk to.
+    androidTestImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test:runner:1.6.2")
 
     // --- THE COROUTINES IN THE TESTS --- the tests that wait for the
     // app's own work need a clock they can hold still.

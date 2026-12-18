@@ -7,6 +7,7 @@ import ai.lab.remotetextedit.data.local.StarRepository
 import ai.lab.remotetextedit.data.model.AuthType
 import ai.lab.remotetextedit.data.model.KeyAlgorithm
 import ai.lab.remotetextedit.data.model.ServerProfile
+import ai.lab.remotetextedit.data.model.SshKeyRecord
 import ai.lab.remotetextedit.data.model.StarEntry
 import ai.lab.remotetextedit.data.ssh.RemoteFs
 import ai.lab.remotetextedit.data.ssh.SshKeyFactory
@@ -70,7 +71,7 @@ class SshEndToEndTest {
     }
 
     @Test
-    fun `a key can be made and put away`() {
+    fun a_key_can_be_made_and_put_away() {
         val generated = SshKeyFactory.generate(KeyAlgorithm.ED25519, "test key")
 
         assertTrue(generated.publicKey.startsWith("ssh-ed25519 "))
@@ -79,7 +80,76 @@ class SshEndToEndTest {
     }
 
     @Test
-    fun `a password is kept in the lockbox and comes back`() {
+    fun the_ed25519_key_works_on_this_phone() {
+        // the ssh library keeps its ed25519 code in the part of the jar
+        // that only java 15 and up read, and android does not read that
+        // part. so the app has to bring its own.
+        val generated = SshKeyFactory.generate(KeyAlgorithm.ED25519, "android check")
+        assertTrue("the public key should be made", generated.publicKey.startsWith("ssh-ed25519 "))
+
+        val record = SshKeyRecord(
+            name = "android check",
+            algorithm = KeyAlgorithm.ED25519,
+            publicKey = generated.publicKey,
+            privateKeyCipher = secretBox.encrypt(generated.privateKeyPem.toByteArray()),
+            fingerprint = generated.fingerprint,
+        )
+        keyRepository.upsert(record)
+
+        val profile = ServerProfile(
+            host = host!!,
+            port = port,
+            username = user!!,
+            authType = AuthType.PUBLIC_KEY,
+            keyId = record.id,
+        )
+        profileRepository.upsert(profile)
+
+        val session = sessionFactory.connect(profile)
+        val fs = RemoteFs(session)
+        try {
+            assertTrue(fs.homeDirectory().startsWith("/"))
+        } finally {
+            fs.close()
+            session.disconnect()
+        }
+    }
+
+    @Test
+    fun an_ecdsa_key_works_on_this_phone() {
+        val generated = SshKeyFactory.generate(KeyAlgorithm.ECDSA_P256, "ecdsa check")
+        assertTrue("the public key should be made", generated.publicKey.startsWith("ecdsa-sha2-nistp256 "))
+
+        val record = SshKeyRecord(
+            name = "ecdsa check",
+            algorithm = KeyAlgorithm.ECDSA_P256,
+            publicKey = generated.publicKey,
+            privateKeyCipher = secretBox.encrypt(generated.privateKeyPem.toByteArray()),
+            fingerprint = generated.fingerprint,
+        )
+        keyRepository.upsert(record)
+
+        val profile = ServerProfile(
+            host = host!!,
+            port = port,
+            username = user!!,
+            authType = AuthType.PUBLIC_KEY,
+            keyId = record.id,
+        )
+        profileRepository.upsert(profile)
+
+        val session = sessionFactory.connect(profile)
+        val fs = RemoteFs(session)
+        try {
+            assertTrue(fs.homeDirectory().startsWith("/"))
+        } finally {
+            fs.close()
+            session.disconnect()
+        }
+    }
+
+    @Test
+    fun a_password_is_kept_in_the_lockbox_and_comes_back() {
         val profile = ServerProfile(
             host = host!!,
             port = port,
@@ -94,7 +164,7 @@ class SshEndToEndTest {
     }
 
     @Test
-    fun `the app can log in and read a file`() {
+    fun the_app_can_log_in_and_read_a_file() {
         val profile = ServerProfile(
             host = host!!,
             port = port,
@@ -133,7 +203,7 @@ class SshEndToEndTest {
     }
 
     @Test
-    fun `the host key of a server is remembered`() {
+    fun the_host_key_of_a_server_is_remembered() {
         val profile = ServerProfile(
             host = host!!,
             port = port,

@@ -56,7 +56,7 @@ class RemoteFs(private val session: Session) : Closeable {
     /** The files and folders inside a folder, folders first. */
     fun list(path: String): List<RemoteEntry> {
         val resolved = resolve(path)
-        val entries = sftp().ls(escape(resolved))
+        val entries = sftp().ls(resolved)
         return entries.asSequence()
             .filter { it.filename != "." && it.filename != ".." }
             .map { toEntry(it, resolved) }
@@ -89,7 +89,7 @@ class RemoteFs(private val session: Session) : Closeable {
     fun readBytes(path: String): ByteArray {
         val resolved = resolve(path)
         val out = ByteArrayOutputStream()
-        sftp().get(escape(resolved), out)
+        sftp().get(resolved, out)
         return out.toByteArray()
     }
 
@@ -105,12 +105,12 @@ class RemoteFs(private val session: Session) : Closeable {
         runCatching { sftp().rm(scratch) }
         sftp().put(ByteArrayInputStream(bytes), escape(scratch))
         try {
-            sftp().rename(scratch, target)
+            sftp().rename(escape(scratch), escape(target))
         } catch (failure: Exception) {
             // some servers will not move a file over one that is already
             // there, so the old one is taken away and the move is tried again.
             runCatching { sftp().rm(target) }
-            sftp().rename(scratch, target)
+            sftp().rename(escape(scratch), escape(target))
         }
     }
 
@@ -131,7 +131,7 @@ class RemoteFs(private val session: Session) : Closeable {
     }
 
     /** Moves a file or a folder. */
-    fun rename(from: String, to: String) = sftp().rename(resolve(from), resolve(to))
+    fun rename(from: String, to: String) = sftp().rename(escape(resolve(from)), escape(resolve(to)))
 
     override fun close() {
         runCatching { channel?.disconnect() }
@@ -154,8 +154,12 @@ class RemoteFs(private val session: Session) : Closeable {
     }
 
     /**
-     * Hides the wildcards in a path from the ssh library, which would
-     * otherwise read them as a pattern and look for other files.
+     * Hides the wildcards in a path from the ssh library.
+     *
+     * The library reads a path as a pattern when it writes or moves a file,
+     * so a file whose name holds a `*` would be taken for a pattern and the
+     * write would land somewhere else. Only the calls that read a path as a
+     * pattern need this.
      */
     private fun escape(path: String): String = path
         .replace("*", "\\*")
