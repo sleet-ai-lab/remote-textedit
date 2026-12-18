@@ -120,8 +120,10 @@ The editor has two modes and they show the same plain text. In the editing
 mode the text field takes the keyboard and has a cursor in it. In the preview
 mode the text field is read only, the cursor is hidden and the save button
 goes quiet, so a file can be looked at without the risk of a stray key
-changing it. The mode is a flag on the state, and the eye button in the app
-bar turns it on and off.
+changing it. The mode is a flag on the state, and the editor's menu turns it
+on and off. The menu holds the less used things — the preview, the find bar,
+the wrapping, the size of the text and a reload — so that the name of the
+file has room in the bar above.
 
 `ui/AppViewModel.kt` has the helper that makes them. It gives a view model
 the `AppContainer` and the `SavedStateHandle` of the place the screen sits

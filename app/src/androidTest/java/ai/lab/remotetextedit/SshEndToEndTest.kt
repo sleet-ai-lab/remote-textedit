@@ -59,7 +59,9 @@ class SshEndToEndTest {
         assumeTrue("no server was given, so the test is skipped", host != null && user != null)
 
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        folder = File(context.cacheDir, "rte-test").apply { mkdirs() }
+        // the app's own storage, so that the screens have the servers and
+        // the keys this test makes and can be looked at by hand after.
+        folder = File(context.filesDir, "remote-textedit").apply { mkdirs() }
         secretBox = SecretBox()
         profileRepository = ProfileRepository.create(folder, secretBox)
         keyRepository = KeyRepository.create(folder, secretBox)
@@ -174,6 +176,24 @@ class SshEndToEndTest {
      */
     private fun publishPublicKey(record: SshKeyRecord, publicKey: String) {
         android.util.Log.i("RteTest", "pubkey ${record.algorithm} $publicKey")
+    }
+
+    @Test
+    fun a_server_is_left_behind_for_the_screens() {
+        // the screens of the app need a server to show, so one is made here
+        // with the name the rest of the tests use.
+        val record = keyFor("android ed25519", KeyAlgorithm.ED25519)
+        profileRepository.upsert(
+            ServerProfile(
+                label = "test server",
+                host = host!!,
+                port = port,
+                username = user!!,
+                authType = AuthType.PUBLIC_KEY,
+                keyId = record.id,
+            ),
+        )
+        assertTrue(profileRepository.profiles.value.isNotEmpty())
     }
 
     @Test

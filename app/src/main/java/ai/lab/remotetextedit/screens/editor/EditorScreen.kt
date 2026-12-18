@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Visibility
@@ -91,36 +92,22 @@ fun EditorScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = path.substringAfterLast('/'),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            if (state.preview) {
-                                Spacer(Modifier.width(8.dp))
-                                Surface(
-                                    color = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    shape = MaterialTheme.shapes.small,
-                                ) {
-                                    Text(
-                                        text = "reading",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        modifier = Modifier.padding(
-                                            horizontal = 6.dp,
-                                            vertical = 2.dp,
-                                        ),
-                                    )
-                                }
-                            }
-                        }
                         Text(
-                            text = path,
+                            text = path.substringAfterLast('/'),
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = if (state.preview) "reading · $path" else path,
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontFamily = FontFamily.Monospace,
                             ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (state.preview) {
+                                MaterialTheme.colorScheme.secondary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -133,39 +120,49 @@ fun EditorScreen(
                 },
                 actions = {
                     IconButton(
-                        onClick = { viewModel.setPreview(!state.preview) },
-                    ) {
-                        Icon(
-                            imageVector = if (state.preview) {
-                                Icons.Filled.Edit
-                            } else {
-                                Icons.Outlined.Visibility
-                            },
-                            contentDescription = if (state.preview) {
-                                "Go back to editing"
-                            } else {
-                                "Read the file without editing it"
-                            },
-                        )
-                    }
-                    IconButton(
                         onClick = { viewModel.save() },
                         enabled = state.isDirty && !state.saving && !state.preview,
                     ) {
                         Icon(Icons.Filled.Save, contentDescription = "Save")
                     }
-                    IconButton(
-                        onClick = {
-                            showFind = !showFind
-                            if (!showFind) viewModel.clearFind()
-                        },
-                    ) {
-                        Icon(Icons.Filled.Search, contentDescription = "Find")
-                    }
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(Icons.Filled.MoreVert, contentDescription = "More")
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    if (state.preview) {
+                                        "Go back to editing"
+                                    } else {
+                                        "Read without editing"
+                                    },
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = if (state.preview) {
+                                        Icons.Filled.Edit
+                                    } else {
+                                        Icons.Outlined.Visibility
+                                    },
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = {
+                                menuOpen = false
+                                viewModel.setPreview(!state.preview)
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Find in the file") },
+                            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                            onClick = {
+                                menuOpen = false
+                                showFind = true
+                            },
+                        )
+                        HorizontalDivider()
                         DropdownMenuItem(
                             text = {
                                 Text(if (state.wordWrap) "Do not wrap long lines" else "Wrap long lines")
@@ -189,8 +186,10 @@ fun EditorScreen(
                                 viewModel.setFontSize(state.fontSize - 1)
                             },
                         )
+                        HorizontalDivider()
                         DropdownMenuItem(
                             text = { Text("Look again") },
+                            leadingIcon = { Icon(Icons.Filled.Refresh, contentDescription = null) },
                             onClick = {
                                 menuOpen = false
                                 viewModel.load()
